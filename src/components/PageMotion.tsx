@@ -28,8 +28,35 @@ export function PageMotion() {
     );
     document.querySelectorAll("[data-reveal]").forEach((el) => reveal.observe(el));
 
+    // Dark chapters turn the fixed header white while they sit under it.
+    const html = document.documentElement;
+    const zones = new Set<Element>();
+    const ink = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) zones.add(e.target);
+          else if (zones.delete(e.target) && zones.size === 0) html.dataset.ink = "dark";
+        }
+        if (zones.size) html.dataset.ink = "light";
+      },
+      { rootMargin: "0px 0px -94% 0px" },
+    );
+    document.querySelectorAll("[data-ink-zone]").forEach((el) => ink.observe(el));
+
     const ctx = gsap.context(() => {
       if (reduced) return;
+      // Things hung at their own height drift at their own pace.
+      for (const el of gsap.utils.toArray<HTMLElement>("[data-float]")) {
+        const k = Number(el.dataset.float) || 1;
+        gsap.fromTo(el, { y: 60 * k }, { y: -60 * k, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } });
+      }
+      // Each stacked card eases back as the next one slides over it.
+      const stack = gsap.utils.toArray<HTMLElement>("[data-stack]");
+      stack.forEach((card, i) => {
+        const next = stack[i + 1];
+        if (!next) return;
+        gsap.to(card, { scale: 0.93, ease: "none", scrollTrigger: { trigger: next, start: "top bottom", end: "top 20%", scrub: true } });
+      });
       for (const el of gsap.utils.toArray<HTMLElement>("[data-parallax]")) {
         gsap.fromTo(
           el,
@@ -64,6 +91,7 @@ export function PageMotion() {
 
     return () => {
       reveal.disconnect();
+      ink.disconnect();
       ctx.revert();
       cards.forEach((c) => {
         c.removeEventListener("pointermove", onMove);

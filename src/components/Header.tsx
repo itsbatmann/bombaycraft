@@ -12,8 +12,8 @@ export function Header() {
         <a className="link" href="#studio">
           Studio
         </a>
-        <a className="link" href="#process">
-          Process
+        <a className="link" href="#projects">
+          Projects
         </a>
       </nav>
       <a className="pill pill--dark" href="#contact">

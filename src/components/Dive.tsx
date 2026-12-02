@@ -74,7 +74,7 @@ export function Dive() {
   const stage = [...stages].reverse().find((s) => progress >= s.at) ?? stages[0];
 
   return (
-    <section ref={section} className="dive" aria-labelledby="dive-title">
+    <section ref={section} id="process" className="dive" aria-labelledby="dive-title">
       <div className="dive__stage">
         <div ref={panel} className="dive__panel">
           <canvas ref={canvas} aria-hidden="true" />

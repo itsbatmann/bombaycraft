@@ -1,0 +1,130 @@
+[
+  {
+    "file": "s01.jpg",
+    "source": "Pexels",
+    "pageUrl": "https://www.pexels.com/photo/elegant-portrait-of-woman-with-red-lipstick-39569864/",
+    "photographer": "Ifeyinka Adeyemo",
+    "orientation": "portrait",
+    "description": "Profile beauty portrait with red lips against slate blue backdrop"
+  },
+  {
+    "file": "s02.jpg",
+    "source": "Pexels",
+    "pageUrl": "https://www.pexels.com/photo/woman-with-lemon-on-shoulder-18506001/",
+    "photographer": "Earnest Joseph Odom",
+    "orientation": "portrait",
+    "description": "Woman in profile with orange fruit against vivid orange backdrop"
+  },
+  {
+    "file": "s03.jpg",
+    "source": "Pexels",
+    "pageUrl": "https://www.pexels.com/photo/a-woman-holding-chamomile-flowers-11972775/",
+    "photographer": "Darya Grey_Owl",
+    "orientation": "portrait",
+    "description": "Woman in pale blue hoodie holding wildflowers against blue sky"
+  },
+  {
+    "file": "s04.jpg",
+    "source": "Pexels",
+    "pageUrl": "https://www.pexels.com/photo/a-bottle-of-essential-oil-on-a-black-background-18708751/",
+    "photographer": "Viktoriia Kondratiuk",
+    "orientation": "portrait",
+    "description": "Amber dropper bottle standing on dark rocks, black studio backdrop"
+  },
+  {
+    "file": "s05.jpg",
+    "source": "Pexels",
+    "pageUrl": "https://www.pexels.com/photo/a-perfume-bottle-on-a-circle-platform-8166972/",
+    "photographer": "Daria Liudnaya",
+    "orientation": "portrait",
+    "description": "Orange perfume bottle on mint plinth with pale blue wall"
+  },
+  {
+    "file": "s06.jpg",
+    "source": "Pexels",
+    "pageUrl": "https://www.pexels.com/photo/clear-perfume-bottle-on-green-leaf-7796317/",
+    "photographer": "Alesia  Kozik",
+    "orientation": "portrait",
+    "description": "Golden oil bottle resting on tropical leaf and black disc"
+  },
+  {
+    "file": "s07.jpg",
+    "source": "Pexels",
+    "pageUrl": "https://www.pexels.com/photo/man-running-on-beach-on-dawn-12812236/",
+    "photographer": "VULGO MEX | PALOMA",
+    "orientation": "portrait",
+    "description": "Motion-blurred runner on beach against blue sea and sky"
+  },
+  {
+    "file": "s08.jpg",
+    "source": "Pexels",
+    "pageUrl": "https://www.pexels.com/photo/woman-in-white-long-sleeves-top-covering-face-with-a-bunch-of-flowers-7300361/",
+    "photographer": "cottonbro studio",
+    "orientation": "portrait",
+    "description": "Figure in pale jacket hiding face behind flowers, turquoise backdrop"
+  },
+  {
+    "file": "s09.jpg",
+    "source": "Pexels",
+    "pageUrl": "https://www.pexels.com/photo/close-up-of-an-eye-16730973/",
+    "photographer": "Rodrigo Gabotto",
+    "orientation": "landscape",
+    "description": "Extreme macro of a blue-green human eye with lashes"
+  },
+  {
+    "file": "s10.jpg",
+    "source": "Pexels",
+    "pageUrl": "https://www.pexels.com/photo/colorful-abstract-spheres-with-gradient-background-28408917/",
+    "photographer": "Steve A Johnson",
+    "orientation": "landscape",
+    "description": "Glossy abstract 3D glass spheres in pink, blue and yellow"
+  },
+  {
+    "file": "s11.jpg",
+    "source": "Pexels",
+    "pageUrl": "https://www.pexels.com/photo/abstract-layered-waves-in-soft-colors-31622984/",
+    "photographer": "Mahmoud Ramadan",
+    "orientation": "landscape",
+    "description": "Abstract 3D layered waves in terracotta and plum on navy"
+  },
+  {
+    "file": "s12.jpg",
+    "source": "Pexels",
+    "pageUrl": "https://www.pexels.com/photo/black-obsidian-rock-on-vibrant-orange-background-38178511/",
+    "photographer": "Samiran Biswas",
+    "orientation": "landscape",
+    "description": "Glossy black obsidian rock on a saturated orange backdrop"
+  },
+  {
+    "file": "s13.jpg",
+    "source": "Pexels",
+    "pageUrl": "https://www.pexels.com/photo/gift-boxes-on-a-red-surface-6057211/",
+    "photographer": "Antoni Shkraba",
+    "orientation": "landscape",
+    "description": "Kraft gift boxes with ribbons scattered on bright red surface"
+  },
+  {
+    "file": "s14.jpg",
+    "source": "Pexels",
+    "pageUrl": "https://www.pexels.com/photo/a-close-up-shot-of-a-perfume-bottle-8166613/",
+    "photographer": "Daria Liudnaya",
+    "orientation": "landscape",
+    "description": "Amber perfume bottle with white arch and flowers on blue"
+  },
+  {
+    "file": "s15.jpg",
+    "source": "Pexels",
+    "pageUrl": "https://www.pexels.com/photo/woman-walking-among-people-17306003/",
+    "photographer": "Alimurat Üral",
+    "orientation": "landscape",
+    "description": "Woman walking past motion-blurred pedestrians along warm sunlit wall"
+  },
+  {
+    "file": "s16.jpg",
+    "source": "Pexels",
+    "pageUrl": "https://www.pexels.com/photo/silhouette-of-a-person-jumping-on-a-grassy-field-11490933/",
+    "photographer": "Nikita Korchagin",
+    "orientation": "landscape",
+    "description": "Silhouette of person leaping mid-air against deep blue dusk sky"
+  }
+]

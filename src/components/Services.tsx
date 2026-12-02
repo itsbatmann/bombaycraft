@@ -1,82 +1,48 @@
-"use client";
-
-import { useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { services } from "@/lib/content";
-import { createOrbit, type Scene3D } from "@/lib/three-scene";
-
-gsap.registerPlugin(ScrollTrigger);
+import type { CSSProperties } from "react";
 
 /*
-  Camera to code: one lens element holds on the left and turns as the
-  page scrolls, while the four crafts pass on the right, each lit as it
-  reaches the middle of the screen. The second and last 3D moment.
+  What we make. A dark chapter: the heading and a two-tone paragraph, then
+  four tall cards hung at different heights that drift at their own pace
+  as the page scrolls.
 */
+const CRAFTS = [
+  { name: "Film", tag: "Brand, launch, product", line: "Written, shot, graded and mixed by one crew.", media: { video: "runway" }, float: 1.1, drop: "0" },
+  { name: "Stills", tag: "Product, food, interiors", line: "Lit and framed like a film, pulled from the same setup.", media: { img: "s05.jpg", alt: "Orange perfume bottle on a mint plinth" }, float: -0.7, drop: "5rem" },
+  { name: "Websites", tag: "Real-time, animated, fast", line: "Next.js, GSAP and three.js, built around the footage.", media: { img: "s10.jpg", alt: "Glossy 3D glass spheres in pink, blue and yellow" }, float: 1.5, drop: "1.5rem" },
+  { name: "Systems", tag: "Web apps, CRM, CMS", line: "Your leads in one pipeline, your content in your own editor.", media: { img: "s11.jpg", alt: "Layered 3D waves in terracotta and plum" }, float: -1, drop: "7rem" },
+] as const;
+
 export function Services() {
-  const root = useRef<HTMLElement>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const stage = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const sec = root.current;
-    const cv = canvas.current;
-    const host = stage.current;
-    if (!sec || !cv || !host) return;
-    const items = Array.from(sec.querySelectorAll<HTMLElement>(".services__item"));
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) if (e.isIntersecting) items.forEach((it) => it.classList.toggle("is-active", it === e.target));
-      },
-      { rootMargin: "-45% 0px -45% 0px" },
-    );
-    items.forEach((it) => io.observe(it));
-    items[0]?.classList.add("is-active");
-
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return () => io.disconnect();
-    let scene: Scene3D | null = null;
-    try {
-      scene = createOrbit(cv, 0xf2f3fa);
-      host.classList.add("is-live");
-    } catch {
-      return () => io.disconnect();
-    }
-    const onMove = (e: PointerEvent) => scene?.setPointer((e.clientX / innerWidth) * 2 - 1, -((e.clientY / innerHeight) * 2 - 1));
-    window.addEventListener("pointermove", onMove, { passive: true });
-    const st = ScrollTrigger.create({ trigger: sec, start: "top bottom", end: "bottom top", scrub: true, onUpdate: (s) => scene?.setScroll(s.progress) });
-    const vis = new IntersectionObserver(([e]) => scene?.setVisible(e.isIntersecting), { rootMargin: "10% 0px" });
-    vis.observe(sec);
-    return () => {
-      io.disconnect();
-      vis.disconnect();
-      st.kill();
-      window.removeEventListener("pointermove", onMove);
-      scene?.dispose();
-    };
-  }, []);
-
   return (
-    <section ref={root} id="studio" className="services" aria-labelledby="services-title">
-      <div ref={stage} className="services__stage">
-        <canvas ref={canvas} aria-hidden="true" />
-        <img className="services__still" src="/archive/blackmagic-cinema-camera-with-lens.jpg" alt="The lens of a cinema camera, focus scale facing up" width={1600} height={1072} loading="lazy" decoding="async" />
-      </div>
-      <div className="services__list">
-        <h2 id="services-title" data-reveal>
-          Camera to code
+    <section id="studio" className="crafts" aria-labelledby="crafts-title" data-ink-zone>
+      <div className="crafts__head">
+        <h2 id="crafts-title" data-reveal>
+          Camera to code,
+          <br />
+          one team.
         </h2>
-        <p className="services__intro" data-reveal style={{ "--d": "80ms" } as React.CSSProperties}>
-          The people who light the shot build the site it plays on, and the system that runs behind it.
+        <p data-reveal style={{ "--d": "100ms" } as CSSProperties}>
+          The people who light the shot build the site it plays on, <span>and the system that runs behind it. No hand-offs, no lost footage, one point of view from the first frame to the last deploy.</span>
         </p>
-        <ol>
-          {services.map((s) => (
-            <li key={s.name} className="services__item">
-              <h3>{s.name}</h3>
-              <p>{s.line}</p>
-            </li>
-          ))}
-        </ol>
       </div>
+      <ul className="crafts__row">
+        {CRAFTS.map((c, i) => (
+          <li key={c.name} style={{ "--drop": c.drop } as CSSProperties} data-float={c.float}>
+            <article className="craft" data-reveal style={{ "--d": `${i * 90}ms` } as CSSProperties}>
+              {"video" in c.media ? (
+                <video src={`/intro/${c.media.video}.mp4`} muted loop playsInline autoPlay preload="metadata" aria-hidden="true" />
+              ) : (
+                <img src={`/showcase/${c.media.img}`} alt={c.media.alt} width={1200} height={1500} loading="lazy" decoding="async" />
+              )}
+              <span className="craft__tag">{c.tag}</span>
+              <div className="craft__text">
+                <h3>{c.name}</h3>
+                <p>{c.line}</p>
+              </div>
+            </article>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

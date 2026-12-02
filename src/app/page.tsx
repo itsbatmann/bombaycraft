@@ -1,24 +1,22 @@
+import { About } from "@/components/About";
 import { Contact } from "@/components/Contact";
-import { Dive } from "@/components/Dive";
-import { Footer } from "@/components/Footer";
 import { Hero } from "@/components/Hero";
 import { PageMotion } from "@/components/PageMotion";
-import { Process } from "@/components/Process";
+import { Projects } from "@/components/Projects";
 import { Services } from "@/components/Services";
-import { Statement } from "@/components/Statement";
-import { Work } from "@/components/Work";
+import { Showcase } from "@/components/Showcase";
+import { Split } from "@/components/Split";
 
 export default function Home() {
   return (
     <>
       <Hero />
-      <Statement />
-      <Work />
-      <Dive />
+      <About />
+      <Showcase />
+      <Split />
       <Services />
-      <Process />
+      <Projects />
       <Contact />
-      <Footer />
       <PageMotion />
     </>
   );
