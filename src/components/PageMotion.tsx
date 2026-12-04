@@ -50,6 +50,11 @@ export function PageMotion() {
         const k = Number(el.dataset.float) || 1;
         gsap.fromTo(el, { y: 60 * k }, { y: -60 * k, ease: "none", scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } });
       }
+      // Archive columns slide opposite ways with the scroll.
+      for (const el of gsap.utils.toArray<HTMLElement>("[data-drift]")) {
+        const k = Number(el.dataset.drift) || 1;
+        gsap.fromTo(el, { yPercent: -9 * k }, { yPercent: 9 * k, ease: "none", scrollTrigger: { trigger: el.parentElement?.parentElement ?? el, start: "top bottom", end: "bottom top", scrub: true } });
+      }
       // Each stacked card eases back as the next one slides over it.
       const stack = gsap.utils.toArray<HTMLElement>("[data-stack]");
       stack.forEach((card, i) => {

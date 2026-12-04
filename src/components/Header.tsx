@@ -9,11 +9,11 @@ export function Header() {
         <a className="link" href="#work">
           Work
         </a>
-        <a className="link" href="#studio">
-          Studio
+        <a className="link" href="#services">
+          Services
         </a>
-        <a className="link" href="#projects">
-          Projects
+        <a className="link" href="#process">
+          Process
         </a>
       </nav>
       <a className="pill pill--dark" href="#contact">

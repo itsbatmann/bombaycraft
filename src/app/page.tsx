@@ -1,11 +1,13 @@
 import { About } from "@/components/About";
+import { Approach } from "@/components/Approach";
+import { Archive } from "@/components/Archive";
 import { Contact } from "@/components/Contact";
 import { Hero } from "@/components/Hero";
 import { PageMotion } from "@/components/PageMotion";
-import { Projects } from "@/components/Projects";
 import { Services } from "@/components/Services";
 import { Showcase } from "@/components/Showcase";
-import { Split } from "@/components/Split";
+import { Statement } from "@/components/Statement";
+import { WordRun } from "@/components/WordRun";
 
 export default function Home() {
   return (
@@ -13,9 +15,11 @@ export default function Home() {
       <Hero />
       <About />
       <Showcase />
-      <Split />
+      <WordRun />
+      <Archive />
       <Services />
-      <Projects />
+      <Approach />
+      <Statement />
       <Contact />
       <PageMotion />
     </>
