@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Instrument_Sans, Instrument_Serif, JetBrains_Mono, The_Nautigal } from "next/font/google";
 import { Header } from "@/components/Header";
 import { Motion } from "@/components/Motion";
-import { Intro } from "@/components/Intro";
+import { Preloader } from "@/components/Preloader";
 import "./globals.css";
 
 /* The site is set in two faces, Instrument Sans and Instrument Serif. The Nautigal stays for the intro reel only. All open (Google Fonts). */
@@ -48,7 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${nautigal.variable} ${sans.variable} ${serif.variable} ${mono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        <Intro />
+        <Preloader />
         <a href="#main" className="skip">
           Skip to content
         </a>
