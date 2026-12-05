@@ -619,3 +619,882 @@ export function createDive(canvas: HTMLCanvasElement): Scene3D {
     },
   };
 }
+
+
+/*
+  The void. A floor of dots joined into a loose wire mesh runs to the
+  horizon, and above it a storm of particles and short wire shards turns
+  in a funnel that opens upward. Scrolling drives the camera forward and
+  into the storm; the floor streams past underneath.
+*/
+export function createVoid(canvas: HTMLCanvasElement): Scene3D {
+  const mobile = window.matchMedia("(max-width: 720px)").matches;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.5 : 2));
+  const NIGHT = 0x05030d;
+  renderer.setClearColor(NIGHT, 1);
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(NIGHT, 0.035);
+  const camera = new THREE.PerspectiveCamera(58, 1, 0.1, 120);
+
+  // A soft round sprite for every point.
+  const dot = document.createElement("canvas");
+  dot.width = dot.height = 64;
+  const g = dot.getContext("2d");
+  if (g) {
+    const grad = g.createRadialGradient(32, 32, 2, 32, 32, 30);
+    grad.addColorStop(0, "rgba(255,255,255,1)");
+    grad.addColorStop(0.5, "rgba(255,255,255,0.55)");
+    grad.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 64, 64);
+  }
+  const dotTex = new THREE.CanvasTexture(dot);
+
+  let seed = 11;
+  const rnd = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+
+  // The floor: a jittered lattice of points, each joined to some of its neighbours.
+  const COLS = mobile ? 34 : 52;
+  const ROWS = mobile ? 44 : 64;
+  const CELL = 1.6;
+  const floorPts = new Float32Array(COLS * ROWS * 3);
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c < COLS; c++) {
+      const i = (r * COLS + c) * 3;
+      floorPts[i] = (c - COLS / 2) * CELL + (rnd() - 0.5) * CELL * 0.7;
+      floorPts[i + 1] = (rnd() - 0.5) * 0.35;
+      floorPts[i + 2] = -r * CELL + (rnd() - 0.5) * CELL * 0.7;
+    }
+  }
+  const seg: number[] = [];
+  const at = (r: number, c: number) => (r * COLS + c) * 3;
+  for (let r = 0; r < ROWS - 1; r++) {
+    for (let c = 0; c < COLS - 1; c++) {
+      const a = at(r, c);
+      for (const b of [at(r, c + 1), at(r + 1, c), at(r + 1, c + 1)]) {
+        if (rnd() < 0.42) seg.push(floorPts[a], floorPts[a + 1], floorPts[a + 2], floorPts[b], floorPts[b + 1], floorPts[b + 2]);
+      }
+    }
+  }
+  const floorGeo = new THREE.BufferGeometry();
+  floorGeo.setAttribute("position", new THREE.BufferAttribute(floorPts, 3));
+  const floorMat = new THREE.PointsMaterial({ color: 0xffffff, size: 0.16, map: dotTex, transparent: true, depthWrite: false, sizeAttenuation: true });
+  const meshGeo = new THREE.BufferGeometry();
+  meshGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(seg), 3));
+  const meshMat = new THREE.LineBasicMaterial({ color: 0x6d4cff, transparent: true, opacity: 0.55 });
+  const floorLen = ROWS * CELL;
+  // Two copies end to end, so the floor can stream forever.
+  const floors = [0, 1].map((k) => {
+    const grp = new THREE.Group();
+    grp.add(new THREE.Points(floorGeo, floorMat), new THREE.LineSegments(meshGeo, meshMat));
+    grp.position.set(0, -3.2, -k * floorLen);
+    scene.add(grp);
+    return grp;
+  });
+
+  // The storm: points on a funnel that opens upward, turning faster near its throat.
+  const N = mobile ? 2600 : 5200;
+  const pos = new Float32Array(N * 3);
+  const meta = new Float32Array(N * 3); // angle, height, radius jitter
+  for (let i = 0; i < N; i++) {
+    meta[i * 3] = rnd() * Math.PI * 2;
+    meta[i * 3 + 1] = Math.pow(rnd(), 0.8) * 22 - 3;
+    meta[i * 3 + 2] = 0.55 + rnd() * 0.9;
+  }
+  const stormGeo = new THREE.BufferGeometry();
+  stormGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  const stormMat = new THREE.PointsMaterial({ color: 0x9a86ff, size: 0.13, map: dotTex, transparent: true, opacity: 0.9, depthWrite: false, sizeAttenuation: true, blending: THREE.AdditiveBlending });
+  const storm = new THREE.Points(stormGeo, stormMat);
+  storm.position.z = -16;
+  scene.add(storm);
+
+  // Wire shards: small open triangles caught in the same turn.
+  const S = mobile ? 160 : 340;
+  const shardPos = new Float32Array(S * 6 * 3);
+  const shards = new THREE.Group();
+  for (let i = 0; i < S; i++) {
+    const a = rnd() * Math.PI * 2;
+    const h = rnd() * 20 - 2;
+    const rad = (2.2 + (h + 3) * 0.62) * (0.6 + rnd() * 0.8);
+    const cx = Math.cos(a) * rad;
+    const cz = Math.sin(a) * rad;
+    const p = [0, 1, 2].map(() => [cx + (rnd() - 0.5) * 0.9, h + (rnd() - 0.5) * 0.9, cz + (rnd() - 0.5) * 0.9]);
+    const e = [p[0], p[1], p[1], p[2], p[2], p[0]];
+    e.forEach((v, k) => shardPos.set(v, (i * 6 + k) * 3));
+  }
+  const shardGeo = new THREE.BufferGeometry();
+  shardGeo.setAttribute("position", new THREE.BufferAttribute(shardPos, 3));
+  const shardMat = new THREE.LineBasicMaterial({ color: 0x8a6bff, transparent: true, opacity: 0.7 });
+  shards.add(new THREE.LineSegments(shardGeo, shardMat));
+  shards.position.z = -16;
+  scene.add(shards);
+
+  let scroll = 0;
+  let eased = 0;
+  const target = new THREE.Vector2();
+  const pointer = new THREE.Vector2();
+  let visible = true;
+  let alive = true;
+  let raf = 0;
+
+  const resize = () => {
+    const w = canvas.clientWidth || 1;
+    const h = canvas.clientHeight || 1;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  };
+  const ro = new ResizeObserver(resize);
+  ro.observe(canvas);
+  resize();
+
+  const clock = makeClock();
+  const loop = () => {
+    if (!alive) return;
+    raf = requestAnimationFrame(loop);
+    if (!visible || document.hidden) return;
+    const t = clock.elapsed();
+    eased += (scroll - eased) * 0.08;
+    pointer.lerp(target, 0.05);
+
+    // Storm: every point keeps its height and radius and turns at its own rate.
+    const spin = t * 0.18 + eased * 5;
+    for (let i = 0; i < N; i++) {
+      const h = meta[i * 3 + 1];
+      const rad = (2.2 + (h + 3) * 0.62) * meta[i * 3 + 2];
+      const a = meta[i * 3] + spin * (6 / (rad + 2));
+      pos[i * 3] = Math.cos(a) * rad;
+      pos[i * 3 + 1] = h + Math.sin(t * 0.6 + i) * 0.12;
+      pos[i * 3 + 2] = Math.sin(a) * rad;
+    }
+    (stormGeo.attributes.position as THREE.BufferAttribute).needsUpdate = true;
+    shards.rotation.y = spin * 0.55;
+
+    // Floor: streams toward the camera, wrapping one tile at a time.
+    const travel = (t * 0.6 + eased * 60) % floorLen;
+    floors.forEach((f, k) => (f.position.z = -k * floorLen + travel));
+
+    camera.position.set(pointer.x * 1.4, 0.4 + eased * 5 + pointer.y * 0.6, 12 - eased * 22);
+    camera.lookAt(pointer.x * 0.6, 2.5 + eased * 6, -16);
+    renderer.render(scene, camera);
+  };
+  raf = requestAnimationFrame(loop);
+
+  return {
+    setPointer: (x, y) => target.set(x, y),
+    setScroll: (p) => {
+      scroll = p;
+    },
+    setVisible: (v) => {
+      visible = v;
+    },
+    dispose: () => {
+      alive = false;
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      [floorGeo, meshGeo, stormGeo, shardGeo].forEach((x) => x.dispose());
+      [floorMat, meshMat, stormMat, shardMat].forEach((x) => x.dispose());
+      dotTex.dispose();
+      renderer.dispose();
+    },
+  };
+}
+
+
+/*
+  The tunnel. A round passage through the void whose wall is a loose wire
+  mesh of dots; the archive is set into that wall as curved panels that
+  wind round it in a spiral. The camera starts outside in the dark, enters
+  the mouth, travels the length of it with a slow roll, and comes out the
+  far end into open space. Everything is drawn here: pictures as textures,
+  clips as video textures, and the interface panels painted to canvases.
+*/
+export type TunnelItem =
+  | { kind: "site"; name: string; url: string; img: string }
+  | { kind: "img"; name: string; img: string }
+  | { kind: "vid"; name: string; clip: string }
+  | { kind: "crm"; name: string }
+  | { kind: "cms"; name: string };
+
+export type Tunnel = Scene3D & { onFront: (fn: (index: number, done: boolean) => void) => void };
+
+// The panels painted on canvas use the page's own sans, read from the CSS variable next/font sets.
+let FONT = "system-ui, sans-serif";
+
+function roundRect(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+  g.beginPath();
+  g.roundRect(x, y, w, h, r);
+  g.fill();
+}
+function chrome(g: CanvasRenderingContext2D, W: number, label: string) {
+  g.fillStyle = "#e2e3ea";
+  g.fillRect(0, 0, W, 70);
+  g.fillStyle = "#b9bbc8";
+  [36, 66, 96].forEach((x) => {
+    g.beginPath();
+    g.arc(x, 35, 9, 0, Math.PI * 2);
+    g.fill();
+  });
+  g.font = `600 26px ${FONT}`;
+  const w = g.measureText(label).width + 44;
+  g.fillStyle = "#ffffff";
+  roundRect(g, 130, 15, w, 40, 20);
+  g.fillStyle = "#14151c";
+  g.fillText(label, 152, 44);
+}
+function cover(g: CanvasRenderingContext2D, img: HTMLImageElement, x: number, y: number, w: number, h: number) {
+  const s = Math.max(w / img.width, h / img.height);
+  const sw = w / s;
+  const sh = h / s;
+  g.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, x, y, w, h);
+}
+function paintSite(g: CanvasRenderingContext2D, W: number, H: number, it: { name: string; url: string }, img?: HTMLImageElement) {
+  g.fillStyle = "#1a1c26";
+  g.fillRect(0, 0, W, H);
+  if (img) cover(g, img, 0, 70, W, H - 70);
+  chrome(g, W, it.url);
+  g.fillStyle = "#ffffff";
+  g.font = `700 120px ${FONT}`;
+  g.fillText(it.name, 56, H - 150);
+  g.fillStyle = "#d9c49a";
+  roundRect(g, 56, H - 112, 270, 60, 30);
+  g.fillStyle = "#14151c";
+  g.font = `700 28px ${FONT}`;
+  g.fillText("Watch the film", 86, H - 72);
+}
+function paintCrm(g: CanvasRenderingContext2D, W: number, H: number) {
+  g.fillStyle = "#f4f4f7";
+  g.fillRect(0, 0, W, H);
+  chrome(g, W, "Pipeline");
+  const cols = [
+    { t: "New", rows: ["Arbor Hotels", "Juniper", "Ferry Co"], c: "#ffffff" },
+    { t: "In talks", rows: ["Marrow", "Osier", "Birch"], c: "#ffffff" },
+    { t: "Shooting", rows: ["Tallow", "Ridge"], c: "#c5cdbf" },
+    { t: "Delivered", rows: ["Cove", "Lumen", "Parade"], c: "#d9c49a" },
+  ];
+  const cw = (W - 100) / 4;
+  cols.forEach((col, i) => {
+    const x = 40 + i * (cw + 8);
+    g.fillStyle = "#14151c";
+    g.font = `700 30px ${FONT}`;
+    g.fillText(col.t, x, 130);
+    col.rows.forEach((r, k) => {
+      g.fillStyle = col.c;
+      roundRect(g, x, 160 + k * 130, cw - 14, 108, 16);
+      g.fillStyle = "#14151c";
+      g.font = `600 28px ${FONT}`;
+      g.fillText(r, x + 20, 224 + k * 130);
+    });
+  });
+}
+function paintCms(g: CanvasRenderingContext2D, W: number, H: number) {
+  g.fillStyle = "#f4f4f7";
+  g.fillRect(0, 0, W, H);
+  chrome(g, W, "Pages");
+  g.fillStyle = "#eaebf1";
+  g.fillRect(0, 70, 320, H - 70);
+  ["Home", "Films", "Stills", "Journal", "Contact"].forEach((t, i) => {
+    if (i === 1) {
+      g.fillStyle = "#17352d";
+      roundRect(g, 24, 100 + i * 70, 272, 56, 12);
+    }
+    g.fillStyle = i === 1 ? "#ffffff" : "#14151c";
+    g.font = `600 28px ${FONT}`;
+    g.fillText(t, 46, 138 + i * 70);
+  });
+  g.fillStyle = "#14151c";
+  g.font = `700 62px ${FONT}`;
+  g.fillText("The long way round", 370, 180);
+  g.fillStyle = "#ffffff";
+  roundRect(g, 370, 220, 420, 60, 12);
+  g.fillStyle = "#14151c";
+  g.font = `500 26px ${FONT}`;
+  g.fillText("northline-master.mp4", 392, 260);
+  g.fillText("Three days on the coast road with one", 370, 340);
+  g.fillText("camera and a crew of four.", 370, 378);
+  g.fillStyle = "#14151c";
+  roundRect(g, 370, H - 130, 190, 64, 32);
+  g.fillStyle = "#ffffff";
+  g.font = `700 28px ${FONT}`;
+  g.fillText("Publish", 414, H - 88);
+}
+
+export function createTunnel(canvas: HTMLCanvasElement, items: TunnelItem[]): Tunnel {
+  const face = getComputedStyle(document.documentElement).getPropertyValue("--font-instrument").trim();
+  if (face) FONT = `${face}, system-ui, sans-serif`;
+  const mobile = window.matchMedia("(max-width: 720px)").matches;
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, mobile ? 1.5 : 2));
+  const NIGHT = 0x05030d;
+  const FOG = 0.036;
+  renderer.setClearColor(NIGHT, 1);
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(NIGHT, FOG);
+  const FOV = mobile ? 82 : 70;
+  const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 160);
+  scene.add(camera);
+  // Three layers that never stop turning, each at its own pace: the shell of
+  // grains one way, the gallery set into it the other way, the dust between.
+  const tube = new THREE.Group();
+  const gallery = new THREE.Group();
+  const drift = new THREE.Group();
+  scene.add(tube, gallery, drift);
+
+  // The tunnel is not straight. Everything is bent sideways by the same curve
+  // as a function of depth, in the shaders, and the camera rides that curve.
+  const BEND = `
+    vec2 bend(float z) {
+      return vec2(sin(z * 0.045) * 8.0 + sin(z * 0.021 + 1.3) * 5.0, cos(z * 0.038) * 6.0 + sin(z * 0.017) * 4.0);
+    }`;
+  const bendX = (z: number) => Math.sin(z * 0.045) * 8 + Math.sin(z * 0.021 + 1.3) * 5;
+  const bendY = (z: number) => Math.cos(z * 0.038) * 6 + Math.sin(z * 0.017) * 4;
+  const bent = <T extends THREE.Material>(m: T) => {
+    m.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader
+        .replace("#include <common>", "#include <common>\n" + BEND)
+        .replace(
+          "#include <project_vertex>",
+          "vec4 mvPosition = modelMatrix * vec4(transformed, 1.0);\nmvPosition.xy += bend(mvPosition.z);\nmvPosition = viewMatrix * mvPosition;\ngl_Position = projectionMatrix * mvPosition;",
+        );
+    };
+    return m;
+  };
+
+  const R = 6; // tunnel radius
+  const STEP = 3.5; // distance between panels along the tunnel
+  const BACK = 8; // wall that continues behind the starting point
+  const n = items.length;
+  const LENGTH = n * STEP + 10;
+
+  let seed = 23;
+  const rnd = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+
+  // One shader for every particle. Each grain has its own size (mostly dust,
+  // a few big ones), its own colour and its own twinkle; it wanders a little,
+  // goes soft and wide when it passes close to the lens, fades with distance,
+  // and is pushed aside and lit where the pointer touches the wall.
+  const uniforms = {
+    uTime: { value: 0 },
+    uScale: { value: 600 },
+    uHit: { value: new THREE.Vector3(0, 0, 999) },
+    uTouch: { value: 0 },
+    uFog: { value: FOG },
+    uZMin: { value: -52 },
+    uShift: { value: 0 },
+  };
+  const WINDOW = 60; // the grains live in a stretch this long that travels with the camera
+  const particles = (size: number, opacity: number, flow: number, even = 0) =>
+    new THREE.ShaderMaterial({
+      uniforms: {
+        ...uniforms,
+        uSize: { value: size },
+        uOpacity: { value: opacity },
+        uFlow: { value: flow },
+        uRange: { value: WINDOW },
+        uEven: { value: even },
+      },
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      vertexShader: `
+        uniform float uTime, uScale, uSize, uTouch, uFog, uFlow, uZMin, uRange, uEven, uShift;
+        uniform vec3 uHit;
+        attribute float aSeed;
+        varying float vFade;
+        varying float vHot;
+        varying float vBlur;
+        varying vec3 vCol;
+        ${BEND}
+        vec3 hsv(float h, float s, float v) {
+          vec3 k = abs(fract(h + vec3(0.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0);
+          return v * mix(vec3(1.0), clamp(k - 1.0, 0.0, 1.0), s);
+        }
+        void main() {
+          float s2 = fract(aSeed * 91.73);
+          float s3 = fract(aSeed * 37.21);
+          vec3 p = position;
+          p.z = uZMin + mod(p.z - uZMin + uTime * uFlow * (0.6 + s3 * 0.8), uRange);
+          // a slow wander, different for every grain
+          p.x += sin(uTime * (0.25 + s2 * 0.4) + p.z * 0.55 + aSeed * 40.0) * 0.16;
+          p.y += cos(uTime * (0.22 + s3 * 0.4) + p.z * 0.48 + aSeed * 63.0) * 0.16;
+          vec3 d = p - uHit;
+          float dist = length(d);
+          float f = smoothstep(3.2, 0.0, dist) * uTouch;
+          float ring = sin(dist * 3.5 - uTime * 6.0) * 0.5 + 0.5;
+          p.xy += normalize(p.xy + 0.0001) * f * (0.7 + ring * 0.5);
+          p += normalize(d + 0.0001) * f * 0.45;
+          vec4 wp = modelMatrix * vec4(p, 1.0);
+          wp.xy += bend(wp.z);
+          vec4 mv = viewMatrix * wp;
+          gl_Position = projectionMatrix * mv;
+          float depth = max(0.1, -mv.z);
+          float grain = mix(0.1 + pow(s2, 6.0) * 1.1, 0.6 + s2 * 0.6, uEven);
+          vBlur = smoothstep(4.5, 0.6, depth) * (1.0 - uEven);
+          gl_PointSize = max(1.0, uSize * grain * (1.0 + f * 1.1) * (1.0 + vBlur * 2.5) * uScale / depth);
+          float fog = uFog * depth;
+          float twinkle = 0.55 + 0.45 * sin(uTime * (0.8 + s3 * 3.5) + aSeed * 120.0);
+          vFade = exp(-fog * fog) * smoothstep(0.15, 1.0, depth) * mix(twinkle, 1.0, uEven) * (1.0 - vBlur * 0.72);
+          vHot = f;
+          // violet at the mouth, drifting through blue toward cyan and rose as you travel
+          float hue = 0.72 - uShift * 0.22 + (s3 - 0.5) * 0.2 + step(0.9, s2) * 0.18;
+          float sat = mix(0.85, 0.3, pow(s2, 3.0));
+          vCol = hsv(hue, sat, 1.0);
+        }`,
+      fragmentShader: `
+        uniform float uOpacity;
+        varying float vFade;
+        varying float vHot;
+        varying float vBlur;
+        varying vec3 vCol;
+        void main() {
+          float r = length(gl_PointCoord - 0.5);
+          float core = smoothstep(0.5, mix(0.02, 0.38, vBlur), r);
+          float a = core * core;
+          vec3 c = mix(vCol, vec3(1.0), clamp(vHot * 0.9 + core * 0.12 * (1.0 - vBlur), 0.0, 1.0));
+          gl_FragColor = vec4(c, a * vFade * uOpacity * (1.0 + vHot * 1.4));
+        }`,
+    });
+
+  const cloud = (count: number, place: (i: number, out: Float32Array) => void, mat: THREE.ShaderMaterial, parent: THREE.Object3D) => {
+    const pos = new Float32Array(count * 3);
+    const sd = new Float32Array(count);
+    for (let i = 0; i < count; i++) {
+      place(i, pos);
+      sd[i] = rnd();
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute("aSeed", new THREE.BufferAttribute(sd, 1));
+    const pts = new THREE.Points(geo, mat);
+    pts.frustumCulled = false;
+    parent.add(pts);
+    return geo;
+  };
+
+  // The wall: tens of thousands of grains packed against the tube in streaks
+  // and clumps, thinning as they drift outward, streaming slowly past.
+  const wallMat = particles(0.2, 1, 0.5);
+  const wallGeo = cloud(mobile ? 34000 : 90000, (i, out) => {
+    let a = 0;
+    let z = 0;
+    for (let tries = 0; tries < 6; tries++) {
+      a = rnd() * Math.PI * 2;
+      z = rnd() * WINDOW;
+      const dens = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(a * 3 + z * 0.52) * Math.sin(z * 0.21 + a));
+      if (rnd() < dens) break;
+    }
+    const k = rnd();
+    const rad = R + 0.15 + k * k * k * 4;
+    out[i * 3] = Math.cos(a) * rad;
+    out[i * 3 + 1] = Math.sin(a) * rad;
+    out[i * 3 + 2] = z;
+  }, wallMat, tube);
+
+  // Three arms wound round the tube: with the turn they read as a vortex.
+  const starMat = particles(0.3, 1, 1.1);
+  const starGeo = cloud(mobile ? 2600 : 7000, (i, out) => {
+    const z = rnd() * WINDOW;
+    const arm = Math.floor(rnd() * 3);
+    const a = (z / WINDOW) * Math.PI * 4 + (arm * Math.PI * 2) / 3 + (rnd() - 0.5) * (rnd() < 0.3 ? 2.2 : 0.35);
+    const rad = R + 0.05 + rnd() * 0.9;
+    out[i * 3] = Math.cos(a) * rad;
+    out[i * 3 + 1] = Math.sin(a) * rad;
+    out[i * 3 + 2] = z;
+  }, starMat, tube);
+
+  // Dust on the wind: it streams toward you down the middle of the tunnel.
+  const dustMat = particles(0.2, 0.9, 2.4);
+  const dustGeo = cloud(mobile ? 700 : 1500, (i, out) => {
+    const a = rnd() * Math.PI * 2;
+    const rad = 0.4 + Math.sqrt(rnd()) * (R - 0.8);
+    out[i * 3] = Math.cos(a) * rad;
+    out[i * 3 + 1] = Math.sin(a) * rad;
+    out[i * 3 + 2] = rnd() * WINDOW;
+  }, dustMat, drift);
+  dustMat.uniforms.uTouch = { value: 0 }; // the dust is not wall; it does not feel the pointer
+
+  // Gas: a few hundred huge, barely-there puffs behind the grains, so the
+  // wall has colour and depth and not just points.
+  const gasMat = particles(4.6, 0.1, 0.3, 1);
+  gasMat.uniforms.uTouch = { value: 0 };
+  const gasGeo = cloud(mobile ? 160 : 380, (i, out) => {
+    const a = rnd() * Math.PI * 2;
+    const rad = R + 1 + rnd() * 3.5;
+    out[i * 3] = Math.cos(a) * rad;
+    out[i * 3 + 1] = Math.sin(a) * rad;
+    out[i * 3 + 2] = rnd() * WINDOW;
+  }, gasMat, drift);
+
+  // A faint thread of lines joining some grains, the constellation in the wall.
+  const AROUND = mobile ? 16 : 22;
+  const ALONG = Math.round((LENGTH + BACK + 24) / 1.7);
+  const node = new Float32Array(AROUND * ALONG * 3);
+  for (let r = 0; r < ALONG; r++) {
+    for (let c = 0; c < AROUND; c++) {
+      const i = (r * AROUND + c) * 3;
+      const a = ((c + (rnd() - 0.5) * 0.8) / AROUND) * Math.PI * 2;
+      const rad = R + 0.3 + rnd() * 0.7;
+      node[i] = Math.cos(a) * rad;
+      node[i + 1] = Math.sin(a) * rad;
+      node[i + 2] = BACK - (r + (rnd() - 0.5) * 0.8) * 1.7;
+    }
+  }
+  const seg: number[] = [];
+  const idx = (r: number, c: number) => (r * AROUND + (c % AROUND)) * 3;
+  for (let r = 0; r < ALONG - 1; r++) {
+    for (let c = 0; c < AROUND; c++) {
+      const a = idx(r, c);
+      for (const b of [idx(r, c + 1), idx(r + 1, c), idx(r + 1, c + 1)]) {
+        if (rnd() < 0.3) seg.push(node[a], node[a + 1], node[a + 2], node[b], node[b + 1], node[b + 2]);
+      }
+    }
+  }
+  const wireGeo = new THREE.BufferGeometry();
+  wireGeo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(seg), 3));
+  const wireMat = bent(new THREE.LineBasicMaterial({ color: 0x6d4cff, transparent: true, opacity: 0.22 }));
+  const wire = new THREE.LineSegments(wireGeo, wireMat);
+  wire.frustumCulled = false;
+  tube.add(wire);
+
+  // The archive, set into the wall on every side. Each panel is a patch of the
+  // tube itself, its top pointing down the tunnel, so the ring of them reads
+  // like a kaleidoscope and each one comes upright as the wall turns it under you.
+  const ASPECT = 1200 / 768;
+  const fit = (tex: THREE.Texture, w: number, h: number) => {
+    if (!w || !h) return;
+    const ia = w / h;
+    if (ia < ASPECT) {
+      tex.repeat.set(1, ia / ASPECT);
+      tex.offset.set(0, (1 - ia / ASPECT) / 2);
+    } else {
+      tex.repeat.set(ASPECT / ia, 1);
+      tex.offset.set((1 - ASPECT / ia) / 2, 0);
+    }
+  };
+  const disposables: { dispose: () => void }[] = [];
+  const videos: { v: HTMLVideoElement; z: number }[] = [];
+  const loader = new THREE.TextureLoader();
+  const panels: { mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial; z: number; a: number; w: number; h: number; lift: number }[] = [];
+  const rad = R - 0.1;
+
+  items.forEach((it, i) => {
+    const z0 = -(6 + i * STEP + (rnd() - 0.5) * 1.2);
+    // The golden angle never repeats, so neighbours land far apart and the
+    // scatter covers every side; the jitter stops it reading as a pattern.
+    const a0 = i * 2.39996 + (rnd() - 0.5) * 0.9 + 0.6;
+    const W = (mobile ? 3.8 : 5) * (0.85 + rnd() * 0.4);
+    const H = W / ASPECT;
+    const at = (t: number, sv: number, grow = 0, r = rad) => {
+      const a = a0 + ((t - 0.5) * (W + grow)) / rad;
+      const z = z0 - (sv - 0.5) * (H + grow);
+      return [Math.cos(a) * r, Math.sin(a) * r, z];
+    };
+    const NU = 16;
+    const NV = 10;
+    const pos: number[] = [];
+    const uv: number[] = [];
+    const index: number[] = [];
+    for (let j = 0; j <= NV; j++) {
+      for (let k = 0; k <= NU; k++) {
+        pos.push(...at(k / NU, j / NV));
+        uv.push(k / NU, j / NV);
+      }
+    }
+    for (let j = 0; j < NV; j++) {
+      for (let k = 0; k < NU; k++) {
+        const p = j * (NU + 1) + k;
+        index.push(p, p + 1, p + NU + 1, p + 1, p + NU + 2, p + NU + 1);
+      }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+    geo.setIndex(index);
+
+    let tex: THREE.Texture;
+    if (it.kind === "vid") {
+      const v = document.createElement("video");
+      v.src = `/intro/${it.clip}.mp4`;
+      v.muted = true;
+      v.loop = true;
+      v.playsInline = true;
+      v.preload = "metadata";
+      videos.push({ v, z: z0 });
+      const vt = new THREE.VideoTexture(v);
+      v.addEventListener("loadedmetadata", () => fit(vt, v.videoWidth, v.videoHeight));
+      tex = vt;
+    } else if (it.kind === "img") {
+      tex = loader.load(`/showcase/${it.img}`, (t) => fit(t, t.image.width, t.image.height));
+    } else {
+      const cv = document.createElement("canvas");
+      cv.width = 1200;
+      cv.height = 768;
+      const g = cv.getContext("2d");
+      const ct = new THREE.CanvasTexture(cv);
+      const draw = (img?: HTMLImageElement) => {
+        if (!g) return;
+        if (it.kind === "site") paintSite(g, 1200, 768, it, img);
+        else if (it.kind === "crm") paintCrm(g, 1200, 768);
+        else paintCms(g, 1200, 768);
+        ct.needsUpdate = true;
+      };
+      draw();
+      document.fonts.ready.then(() => draw());
+      if (it.kind === "site") {
+        const img = new Image();
+        img.onload = () => document.fonts.ready.then(() => draw(img));
+        img.src = `/showcase/${it.img}`;
+      }
+      tex = ct;
+    }
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const mat = bent(new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide, fog: true, color: 0xd2d2dc }));
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.frustumCulled = false;
+    mesh.userData.index = i;
+
+    // A violet wire edge, so the panel reads as a lit opening in the wall.
+    const e: number[] = [];
+    const E = 12;
+    for (let k = 0; k < E; k++) {
+      const p = k / E;
+      const q = (k + 1) / E;
+      e.push(...at(p, 0, 0.14, rad - 0.02), ...at(q, 0, 0.14, rad - 0.02), ...at(p, 1, 0.14, rad - 0.02), ...at(q, 1, 0.14, rad - 0.02));
+      e.push(...at(0, p, 0.14, rad - 0.02), ...at(0, q, 0.14, rad - 0.02), ...at(1, p, 0.14, rad - 0.02), ...at(1, q, 0.14, rad - 0.02));
+    }
+    const eg = new THREE.BufferGeometry();
+    eg.setAttribute("position", new THREE.Float32BufferAttribute(e, 3));
+    const em = bent(new THREE.LineBasicMaterial({ color: 0xb8a8ff }));
+    const edge = new THREE.LineSegments(eg, em);
+    edge.frustumCulled = false;
+    mesh.add(edge);
+    gallery.add(mesh);
+    panels.push({ mesh, mat, z: z0, a: a0, w: W, h: H, lift: 0 });
+    disposables.push(geo, mat, tex, eg, em);
+  });
+
+  // The reading card: whatever panel the pointer is on also comes up flat and
+  // upright in front of you, so the work can actually be read.
+  const cardH = mobile ? 1.5 : 2.5;
+  const cardGeo = new THREE.PlaneGeometry(cardH * ASPECT, cardH);
+  const cardMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, fog: false, depthTest: false, depthWrite: false, color: 0xe4e4ea });
+  const card = new THREE.Mesh(cardGeo, cardMat);
+  card.position.set(0, 0.15, -4.4);
+  card.renderOrder = 10;
+  card.visible = false;
+  const frameGeo = new THREE.EdgesGeometry(new THREE.PlaneGeometry(cardH * ASPECT + 0.12, cardH + 0.12));
+  const frameMat = new THREE.LineBasicMaterial({ color: 0xcbbcff, transparent: true, opacity: 0, depthTest: false });
+  const frame = new THREE.LineSegments(frameGeo, frameMat);
+  frame.renderOrder = 11;
+  card.add(frame);
+  camera.add(card);
+  let shown = -1;
+  let cardK = 0;
+
+  let scroll = 0;
+  let eased = 0;
+  const target = new THREE.Vector2();
+  const pointer = new THREE.Vector2();
+  let touched = false;
+  let touch = 0;
+  let visible = true;
+  let alive = true;
+  let raf = 0;
+  let cb: ((index: number, done: boolean) => void) | null = null;
+  let lastFront = -1;
+  let lastDone = false;
+  const ray = new THREE.Raycaster();
+  const hit = new THREE.Vector3(0, 0, 999);
+  const dim = new THREE.Color(0xd2d2dc);
+  let spin = 0;
+  let turn = 0;
+  let lastT = 0;
+  const lit = new THREE.Color(0xffffff);
+
+  const resize = () => {
+    const w = canvas.clientWidth || 1;
+    const h = canvas.clientHeight || 1;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    uniforms.uScale.value = (renderer.domElement.height * 0.5) / Math.tan((camera.fov * Math.PI) / 360);
+  };
+  const ro = new ResizeObserver(resize);
+  ro.observe(canvas);
+  resize();
+
+  const clock = makeClock();
+  const START = -0.5; // already inside when the section arrives
+  const END = -(LENGTH + 12);
+  const loop = () => {
+    if (!alive) return;
+    raf = requestAnimationFrame(loop);
+    if (!visible || document.hidden) return;
+    const t = clock.elapsed();
+    const dt = Math.min(0.05, t - lastT);
+    lastT = t;
+    const vel = scroll - eased;
+    eased += vel * 0.08;
+    pointer.lerp(target, 0.07);
+    uniforms.uTime.value = t;
+
+    // The wall never stops turning, and turns harder the faster you fly;
+    // the dust goes the other way. Speed also pulls the lens wider.
+    const rush = Math.min(1, Math.abs(vel) * 28);
+    spin += dt * (0.075 + rush * 0.5);
+    turn -= dt * (0.11 + rush * 0.35);
+    tube.rotation.z = spin;
+    gallery.rotation.z = turn;
+    drift.rotation.z = turn * 1.6;
+    uniforms.uShift.value = eased;
+    const fov = FOV + rush * 16;
+    if (Math.abs(camera.fov - fov) > 0.05) {
+      camera.fov += (fov - camera.fov) * 0.12;
+      camera.updateProjectionMatrix();
+      uniforms.uScale.value = (renderer.domElement.height * 0.5) / Math.tan((camera.fov * Math.PI) / 360);
+    }
+    // Speed also lights the grains up.
+    wallMat.uniforms.uOpacity.value = 1 + rush * 0.8;
+
+    const z = START + (END - START) * eased;
+    uniforms.uZMin.value = z - (WINDOW - 8);
+    // Ride the curve: sit on the tunnel's centre line, look at where it goes
+    // next, bank into the bend, and let the pointer turn the head a little.
+    const AHEAD = 7;
+    camera.position.set(bendX(z) + pointer.x * 0.5, bendY(z) + pointer.y * 0.4, z);
+    camera.up.set(0, 1, 0);
+    camera.lookAt(bendX(z - AHEAD), bendY(z - AHEAD), z - AHEAD);
+    camera.rotateY(-pointer.x * 0.36);
+    camera.rotateX(pointer.y * 0.26);
+    camera.rotateZ((bendX(z - AHEAD) - bendX(z)) * -0.09 + Math.sin(t * 0.17) * 0.035);
+    camera.updateMatrixWorld();
+
+    // Where the pointer meets the wall: the grains part there, and a panel
+    // under it lifts off the wall toward you.
+    let hover = -1;
+    if (touched) {
+      // Walk the pointer's ray out until it leaves the bent tube; that is the
+      // spot on the wall. Then undo the bend and each layer's turn to find the
+      // grains to part and the panel, if any, underneath.
+      ray.setFromCamera(target, camera);
+      const o = ray.ray.origin;
+      const d = ray.ray.direction;
+      let found = false;
+      let ux = 0;
+      let uy = 0;
+      let uz = 0;
+      for (let k = 0.5; k < 26; k += 0.35) {
+        uz = o.z + d.z * k;
+        ux = o.x + d.x * k - bendX(uz);
+        uy = o.y + d.y * k - bendY(uz);
+        if (ux * ux + uy * uy >= (R - 0.1) * (R - 0.1)) {
+          found = true;
+          break;
+        }
+      }
+      if (found) {
+        const cz = Math.cos(spin);
+        const sz = Math.sin(spin);
+        hit.set(ux * cz + uy * sz, -ux * sz + uy * cz, uz);
+        touch += (1 - touch) * 0.1;
+        const ang = Math.atan2(uy, ux) - turn;
+        for (let i = 0; i < panels.length; i++) {
+          const p = panels[i];
+          if (Math.abs(uz - p.z) > p.h / 2) continue;
+          let da = (ang - p.a) % (Math.PI * 2);
+          if (da > Math.PI) da -= Math.PI * 2;
+          if (da < -Math.PI) da += Math.PI * 2;
+          if (Math.abs(da) < p.w / 2 / rad) {
+            hover = i;
+            break;
+          }
+        }
+      } else touch += (0 - touch) * 0.08;
+    }
+    (uniforms.uHit.value as THREE.Vector3).lerp(hit, 0.25);
+    uniforms.uTouch.value = touch;
+
+    panels.forEach((p, i) => {
+      p.lift += ((i === hover ? 1 : 0) - p.lift) * 0.12;
+      const sc = 1 - p.lift * 0.13;
+      p.mesh.scale.set(sc, sc, 1);
+      p.mat.color.copy(dim).lerp(lit, p.lift);
+    });
+
+    if (hover >= 0 && hover !== shown) {
+      shown = hover;
+      cardMat.map = panels[hover].mat.map;
+      cardMat.needsUpdate = true;
+    }
+    cardK += ((hover >= 0 ? 1 : 0) - cardK) * 0.14;
+    card.visible = cardK > 0.01;
+    cardMat.opacity = cardK;
+    frameMat.opacity = cardK;
+    card.scale.setScalar(0.82 + cardK * 0.18);
+    card.position.y = 0.15 - (1 - cardK) * 0.35;
+
+    videos.forEach(({ v, z: vz }) => {
+      const near = vz < z + 3 && vz > z - 26;
+      if (near && v.paused) v.play().catch(() => {});
+      else if (!near && !v.paused) v.pause();
+    });
+
+    // Name the panel under the pointer, or else the nearest one ahead.
+    let front = hover;
+    if (front < 0) {
+      let best = Infinity;
+      panels.forEach((p, i) => {
+        const d = Math.abs(p.z - (z - 6));
+        if (d < best) {
+          best = d;
+          front = i;
+        }
+      });
+    }
+    const done = z < -(LENGTH + 2);
+    if (cb && (front !== lastFront || done !== lastDone)) {
+      lastFront = front;
+      lastDone = done;
+      cb(front, done);
+    }
+    renderer.render(scene, camera);
+  };
+  raf = requestAnimationFrame(loop);
+
+  return {
+    setPointer: (x, y) => {
+      touched = true;
+      target.set(x, y);
+    },
+    setScroll: (p) => {
+      scroll = p;
+    },
+    setVisible: (v) => {
+      visible = v;
+      if (!v) videos.forEach(({ v: vid }) => vid.pause());
+    },
+    onFront: (fn) => {
+      cb = fn;
+    },
+    dispose: () => {
+      alive = false;
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      videos.forEach(({ v }) => {
+        v.pause();
+        v.removeAttribute("src");
+      });
+      [wallGeo, starGeo, dustGeo, wireGeo, gasGeo, cardGeo, frameGeo, wallMat, starMat, dustMat, wireMat, gasMat, cardMat, frameMat, ...disposables].forEach((x) => x.dispose());
+      renderer.dispose();
+    },
+  };
+}

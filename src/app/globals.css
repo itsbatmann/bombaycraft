@@ -11,7 +11,7 @@
   --panel: #dfe2f3;
   --ink: #0f1017;
   --muted: #474a5c;
-  --accent: #2a3cff;
+  --accent: #17352d;
   --on-ink: #ffffff;
 
   --margin: clamp(1.25rem, 3vw, 4.5rem);
@@ -40,7 +40,7 @@
   --color-bg: var(--bg);
   --color-ink: var(--ink);
   --color-accent: var(--accent);
-  --font-sans: var(--font-urbanist);
+  --font-sans: var(--font-instrument);
 }
 
 html {
@@ -50,7 +50,7 @@ html {
 body {
   background: var(--bg);
   color: var(--ink);
-  font-family: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
   font-size: var(--step-body);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -75,7 +75,7 @@ h2,
 h3 {
   margin: 0;
   text-wrap: balance;
-  font-family: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
   font-weight: 600;
   letter-spacing: -0.035em;
 }
@@ -445,7 +445,7 @@ ul {
   inset: 4cqw 5cqw auto;
   display: flex;
   justify-content: space-between;
-  font: 500 2.6cqw/1 var(--font-urbanist), sans-serif;
+  font: 500 2.6cqw/1 var(--font-instrument), sans-serif;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: rgba(255, 248, 225, 0.8);
@@ -597,7 +597,7 @@ ul {
   left: 50%;
   top: 62%;
   translate: -50% 0;
-  font: 700 clamp(0.6rem, 0.75vw, 0.85rem) / 1 var(--font-urbanist), sans-serif;
+  font: 700 clamp(0.6rem, 0.75vw, 0.85rem) / 1 var(--font-instrument), sans-serif;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: #fff;
@@ -857,7 +857,7 @@ html.is-loading {
   justify-content: space-between;
   gap: 3vw;
   pointer-events: none;
-  font-family: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
   font-weight: 600;
   font-size: clamp(3.25rem, 9.5vw, 10rem);
   line-height: 1;
@@ -1006,7 +1006,7 @@ html.is-loading {
 }
 .showcase__name {
   grid-column: 1 / 7;
-  font-family: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
   font-weight: 700;
   font-size: clamp(6rem, 19vw, 19rem);
   line-height: 0.78;
@@ -1226,7 +1226,7 @@ html.is-loading {
 /* ---------- run: one word, the work passing over it ---------- */
 .run {
   position: relative;
-  background: var(--cobalt);
+  background: var(--forest);
   color: #fff;
 }
 .run__stage {
@@ -1240,7 +1240,7 @@ html.is-loading {
   pointer-events: none;
 }
 .run__word {
-  font-family: var(--font-urbanist), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
   font-weight: 700;
   font-size: min(34vw, calc(150vw / var(--len)));
   line-height: 0.8;
@@ -1344,78 +1344,301 @@ html.is-loading {
   }
 }
 
-/* ---------- archive: the tilted wall ---------- */
-.archive {
+/* ---------- archive: the time machine ---------- */
+.tm {
   position: relative;
-  height: 120svh;
-  min-height: 640px;
+  height: 900svh;
   background: var(--night);
   color: #fff;
-  overflow: clip;
-  display: grid;
-  place-items: center;
 }
-.archive__plane {
+.tm__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+  perspective: 1100px;
+  perspective-origin: 50% 50%;
+}
+.tm__stars {
+  position: absolute;
+  inset: -30%;
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.55) 1px, transparent 1.6px),
+    radial-gradient(circle, rgba(214, 255, 69, 0.5) 1px, transparent 1.6px);
+  background-size:
+    86px 86px,
+    137px 137px;
+  background-position:
+    0 0,
+    41px 63px;
+  opacity: 0.35;
+  will-change: transform;
+}
+.tm__world {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.tm__win,
+.tm__end {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 150vw;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 1rem;
-  transform: translate(-50%, -50%) rotate(-14deg);
+  margin: 0;
+  will-change: opacity;
 }
-.archive__col {
-  display: grid;
-  gap: 1rem;
-  will-change: transform;
-}
-.archive__tile {
+.tm__win {
+  width: clamp(280px, 44vw, 720px);
   aspect-ratio: 4 / 3;
+  border-radius: 1rem;
   overflow: clip;
   background: #1a1c26;
 }
-.archive__tile img,
-.archive__tile video {
+.tm__win--img,
+.tm__win--vid {
+  aspect-ratio: 16 / 10;
+}
+.tm__win > img,
+.tm__win > video {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.archive::after {
-  content: "";
+.tm__win figcaption {
   position: absolute;
-  inset: 0;
-  background: var(--night);
-  opacity: 0.28;
-  pointer-events: none;
+  left: 0.9rem;
+  bottom: 0.9rem;
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: var(--step-small);
+  font-weight: 700;
 }
-.archive__word {
-  position: relative;
-  z-index: 1;
-  font-size: clamp(4.5rem, 17vw, 18rem);
-  font-weight: 600;
-  line-height: 0.85;
-  letter-spacing: -0.045em;
-  text-transform: uppercase;
+.tm__win figcaption span {
+  font-weight: 500;
 }
-.archive__cta {
-  position: absolute;
-  z-index: 1;
-  bottom: 2.5rem;
-  left: 50%;
-  transform: translateX(-50%);
-  background: var(--lime);
+.tm__end {
+  width: min(86vw, 60rem);
+  text-align: center;
+}
+.tm__end p {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: clamp(2.25rem, 1.2rem + 4.4vw, 5.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.tm__end .pill {
+  margin-top: 2rem;
+  background: var(--bone);
   color: var(--ink);
 }
+/* the windows: small working interfaces, drawn in HTML */
+.mock {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #f4f4f7;
+  color: #14151c;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.mock__bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 12px;
+  background: #e2e3ea;
+}
+.mock__bar i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #b9bbc8;
+}
+.mock__bar span {
+  margin-left: 10px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: #fff;
+  font-weight: 600;
+}
+.mock__page {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.mock__page img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mock__page strong {
+  position: absolute;
+  left: 16px;
+  bottom: 44px;
+  color: #fff;
+  font-size: clamp(22px, 3vw, 44px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+.mock__page em {
+  position: absolute;
+  left: 16px;
+  bottom: 14px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--bone);
+  font-style: normal;
+  font-weight: 700;
+}
+.mock__board {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  padding: 14px;
+}
+.mock__board div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mock__board b {
+  font-weight: 700;
+}
+.mock__board span {
+  padding: 10px;
+  border-radius: 8px;
+  background: #fff;
+  font-weight: 600;
+}
+.mock__board div:nth-child(3) span {
+  background: var(--sand);
+}
+.mock__board div:nth-child(4) span {
+  background: var(--bone);
+}
+.mock__editor {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 2.4fr;
+}
+.mock__editor ul {
+  padding: 12px;
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  background: #eaebf1;
+}
+.mock__editor li {
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+.mock__editor li.is-on {
+  background: var(--forest);
+  color: #fff;
+}
+.mock__editor > div {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+}
+.mock__editor b {
+  font-size: clamp(16px, 1.8vw, 24px);
+  letter-spacing: -0.03em;
+}
+.mock__editor span {
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #fff;
+}
+.mock__editor em {
+  margin-top: auto;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #14151c;
+  color: #fff;
+  font-style: normal;
+  font-weight: 700;
+}
+/* the fixed readout over the tunnel */
+.tm__hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.tm__title {
+  position: absolute;
+  top: 5.75rem;
+  left: var(--margin);
+  font-size: var(--step-lead);
+  font-weight: 600;
+}
+.tm__now {
+  position: absolute;
+  left: var(--margin);
+  bottom: 2rem;
+  font-size: var(--step-lead);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.tm__years {
+  position: absolute;
+  right: var(--margin);
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  gap: 0.9rem;
+  text-align: right;
+  font-size: var(--step-body);
+  font-weight: 600;
+  color: #7f8296;
+  font-variant-numeric: tabular-nums;
+}
+.tm__years li {
+  transition:
+    color 300ms ease,
+    transform 400ms var(--ease-out);
+  transform-origin: 100% 50%;
+}
+.tm__years li.is-on {
+  color: var(--bone);
+  transform: scale(1.7);
+}
 @media (max-width: 720px) {
-  .archive__plane {
-    width: 260vw;
+  .tm {
+    height: 760svh;
+  }
+  .tm__win {
+    width: 66vw;
+  }
+  .mock {
+    font-size: 11px;
+  }
+  .tm__years {
+    top: auto;
+    bottom: 5rem;
+    transform: none;
+    grid-auto-flow: column;
+  }
+  .tm__years li.is-on {
+    transform: scale(1.3);
   }
 }
 
 /* ---------- services: the list you open ---------- */
 .svc {
-  background: var(--lime);
+  background: var(--bone);
   color: var(--ink);
   padding: var(--gap) var(--margin);
 }
@@ -1567,7 +1790,7 @@ html.is-loading {
   letter-spacing: -0.05em;
   text-transform: uppercase;
   white-space: nowrap;
-  color: var(--lime);
+  color: var(--bone);
 }
 .approach h2 {
   text-align: center;
@@ -1603,7 +1826,7 @@ html.is-loading {
 }
 @media (hover: hover) and (pointer: fine) {
   .approach__row li:hover {
-    background: var(--lime);
+    background: var(--bone);
     color: var(--ink);
   }
   .approach__row li:hover p {
@@ -1628,7 +1851,7 @@ html.is-loading {
 
 /* ---------- say: the statement ---------- */
 .say {
-  background: var(--lilac);
+  background: var(--sand);
   color: var(--ink);
   padding: var(--gap) var(--margin);
   text-align: center;
@@ -1669,7 +1892,7 @@ html.is-loading {
   position: relative;
   margin-top: -6vw;
   padding: calc(6vw + clamp(3rem, 6vw, 6rem)) var(--margin) 2rem;
-  background: var(--cobalt);
+  background: var(--forest);
   color: #fff;
   border-radius: 50% 50% 0 0 / 6vw 6vw 0 0;
 }
@@ -1696,7 +1919,7 @@ html.is-loading {
 }
 @media (hover: hover) and (pointer: fine) {
   .chip:hover {
-    background: var(--lime);
+    background: var(--bone);
   }
 }
 .bye__line {
@@ -1721,7 +1944,7 @@ html.is-loading {
   font-size: var(--step-body);
 }
 .bye .pill {
-  background: var(--lime);
+  background: var(--bone);
   color: var(--ink);
 }
 .bye .credits {
@@ -1831,22 +2054,22 @@ html[data-ink="light"] .site-head .pill--dark {
 }
 
 /* ---------- colour by chapter ----------
-   Four colours carry the page after the hero: night, acid lime, lilac
-   and cobalt. Each chapter owns one flat field; nothing fades between. */
+   Four colours carry the page after the hero: night, bone, sand
+   and forest green. Each chapter owns one flat field; nothing fades between. */
 :root {
-  --night: #0c0c10;
-  --lime: #d6ff45;
-  --lilac: #c8b6ff;
-  --cobalt: #2a3cff;
-  --bg: #c8b6ff;
-  --surface: #b7a3f5;
+  --night: #101211;
+  --bone: #efe9dd;
+  --sand: #d3c6b3;
+  --forest: #17352d;
+  --bg: #d3c6b3;
+  --surface: #c2b39d;
 }
 html,
 body {
   background: var(--night);
 }
 .about {
-  background: var(--lime);
+  background: var(--bone);
   padding-bottom: clamp(4rem, 8vw, 8rem);
 }
 .about__tag,
@@ -1854,7 +2077,7 @@ body {
   color: var(--ink);
 }
 .showcase {
-  background: var(--lilac);
+  background: var(--sand);
   margin-top: 0;
   padding-top: clamp(4rem, 8vw, 8rem);
 }
@@ -1881,7 +2104,7 @@ html[data-ink="light"] .site-head .pill--dark {
 .run__hud p {
   padding: 0.5rem 0.9rem;
   border-radius: 999px;
-  background: var(--cobalt);
+  background: var(--forest);
 }
 .run__hud .run__note {
   border-radius: 1rem;
@@ -1913,7 +2136,7 @@ html[data-ink="light"] .site-head .pill--dark {
 .spin {
   position: relative;
   height: 520svh;
-  background: var(--cobalt);
+  background: var(--forest);
   color: #fff;
 }
 .spin__stage {
@@ -1996,7 +2219,7 @@ html[data-ink="light"] .site-head .pill--dark {
   color: #ffffff;
 }
 .spin__card--word.is-lime {
-  background: var(--lime);
+  background: var(--bone);
   color: var(--ink);
 }
 .spin__card--word.is-sky {
@@ -2058,3 +2281,417 @@ html[data-ink="light"] .site-head .pill--dark {
 }
 
 /* spin */
+
+/* archive: the endless zoom. Each layer is a full screen that also sits, a quarter size, at the centre of the one before. */
+.tm {
+  height: 1000svh;
+}
+.tm__stage {
+  perspective: none;
+}
+.tm__zoom {
+  position: absolute;
+  inset: 0;
+}
+.tm__layer {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  overflow: clip;
+  border-radius: 5vmin;
+  background: #1a1c26;
+  box-shadow: 0 0 0 1.6vmin #0c0c10, 0 0 0 2vmin #3a3d4d; /* the screen's bezel, off-screen once the layer fills the view */
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.tm__layer > img,
+.tm__layer > video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tm__layer .mock {
+  font-size: clamp(14px, 1.5vw, 22px);
+}
+.tm__layer .mock__bar {
+  padding: 1.6vmin 2.4vmin;
+  gap: 1vmin;
+}
+.tm__layer .mock__bar i {
+  width: 1.6vmin;
+  height: 1.6vmin;
+}
+.tm__layer .mock__board {
+  gap: 2vmin;
+  padding: 3vmin;
+}
+.tm__layer .mock__board span {
+  padding: 2.2vmin;
+  border-radius: 1.4vmin;
+}
+.tm__layer .mock__editor > div {
+  padding: 4vmin;
+  gap: 2.4vmin;
+}
+.tm__layer .mock__editor ul {
+  padding: 3vmin;
+  gap: 1vmin;
+}
+.tm__layer .mock__editor b {
+  font-size: clamp(22px, 4vw, 64px);
+}
+.tm__layer .mock__page strong {
+  left: 4vmin;
+  bottom: 14vmin;
+  font-size: clamp(36px, 9vw, 150px);
+}
+.tm__layer .mock__page em {
+  left: 4vmin;
+  bottom: 7vmin;
+  padding: 1vmin 2.4vmin;
+}
+.tm__layer figcaption {
+  position: absolute;
+  left: 4vmin;
+  top: 16vmin;
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  padding: 0.55rem 1.1rem;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: var(--step-body);
+  font-weight: 700;
+}
+.tm__layer figcaption span {
+  font-weight: 500;
+}
+.tm__layer--end {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2rem;
+  padding: 0 8vw;
+  background: var(--night);
+  color: #fff;
+  text-align: center;
+}
+.tm__layer--end p {
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: clamp(2.25rem, 1.2rem + 4.4vw, 5.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  max-width: 16ch;
+  text-wrap: balance;
+}
+.tm__layer--end .pill {
+  background: var(--bone);
+  color: var(--ink);
+}
+.tm__hud .tm__title,
+.tm__hud .tm__now {
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  background: var(--night);
+}
+.tm__years {
+  padding: 0.8rem 1rem;
+  border-radius: 1rem;
+  background: var(--night);
+}
+@media (max-width: 720px) {
+  .tm {
+    height: 860svh;
+  }
+}
+
+/* the readout rides above every zoom layer */
+.tm__zoom {
+  isolation: isolate;
+  z-index: 0;
+}
+.tm__hud {
+  z-index: 40;
+}
+
+/* archive: the grid tunnel. Four wireframe walls, the work on them, cubes between, a dark centre ahead. */
+.tun {
+  height: 900svh;
+  background: #050507;
+}
+.tun .tun__stage {
+  perspective: 780px;
+  perspective-origin: 50% 50%;
+}
+.tun .tm__world {
+  transform-style: preserve-3d;
+}
+.tun__wall {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.8) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.8) 1px, transparent 1px); /* taste-skill-ignore: the reference's wire grid */
+  background-size: 120px 120px;
+  backface-visibility: visible;
+}
+.tun .tm__stars {
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.9) 1.2px, transparent 2px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.7) 1px, transparent 1.8px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.8) 1.6px, transparent 2.4px);
+  background-size:
+    97px 113px,
+    61px 71px,
+    173px 149px;
+  background-position:
+    0 0,
+    23px 41px,
+    67px 19px;
+  opacity: 0.5;
+}
+.tun .tm__win {
+  width: clamp(260px, 40vw, 660px);
+  box-shadow: 0 0 0 2px #ffffff; /* a white wire edge, like the reference's cubes */
+  border-radius: 0.5rem;
+}
+.tun__cube {
+  --s: clamp(64px, 8vw, 140px);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+.tun__cube i {
+  position: absolute;
+  left: calc(var(--s) / -2);
+  top: calc(var(--s) / -2);
+  width: var(--s);
+  height: var(--s);
+  border: 1.5px solid #fff; /* taste-skill-ignore: wireframe cube */
+  background:
+    radial-gradient(circle, #fff 18%, transparent 20%) 0 0 / 25% 25%,
+    #050507;
+}
+.tun__cube i:nth-child(1) { transform: translateZ(calc(var(--s) / 2)); }
+.tun__cube i:nth-child(2) { transform: rotateY(180deg) translateZ(calc(var(--s) / 2)); }
+.tun__cube i:nth-child(3) { transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); }
+.tun__cube i:nth-child(4) { transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); }
+.tun__cube i:nth-child(5) { transform: rotateX(90deg) translateZ(calc(var(--s) / 2)); }
+.tun__cube i:nth-child(6) { transform: rotateX(-90deg) translateZ(calc(var(--s) / 2)); }
+/* the dark the tunnel runs into */
+.tun__hole {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 50%, #050507 0, #050507 9%, rgba(5, 5, 7, 0) 30%);
+  pointer-events: none;
+}
+.tun__end {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2rem;
+  padding: 0 8vw;
+  text-align: center;
+  opacity: 0;
+  transform: scale(0.6);
+  pointer-events: none;
+  transition:
+    opacity 600ms ease,
+    transform 900ms var(--ease-expo);
+}
+.tun.is-done .tun__end {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.tun__end p {
+  max-width: 16ch;
+  font-family: var(--font-serif), Georgia, serif;
+  font-size: clamp(2.25rem, 1.2rem + 4.4vw, 5.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.tun__end .pill {
+  background: var(--bone);
+  color: var(--ink);
+}
+.tun .tm__hud .tm__title,
+.tun .tm__hud .tm__now,
+.tun .tm__years {
+  background: #050507;
+}
+@media (max-width: 720px) {
+  .tun {
+    height: 780svh;
+  }
+  .tun .tm__win {
+    width: 58vw;
+  }
+  .tun__wall {
+    background-size: 90px 90px;
+  }
+}
+
+/* archive: into the void. A three.js storm behind, the work flying through in front. */
+.void {
+  height: 900svh;
+  background: #05030d;
+}
+.void .void__stage {
+  perspective: 900px;
+  perspective-origin: 50% 50%;
+}
+.void__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.void .tm__world {
+  transform-style: preserve-3d;
+}
+.void .tm__win {
+  width: clamp(260px, 40vw, 660px);
+  border-radius: 0.75rem;
+  box-shadow: 0 0 0 2px #8a6bff; /* the storm's violet as a wire edge */
+}
+.void.is-done .tun__end {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.void .tm__hud .tm__title,
+.void .tm__hud .tm__now,
+.void .tm__years {
+  background: #05030d;
+}
+.void .tm__years li.is-on {
+  color: #b8a8ff;
+}
+.void .tun__end .pill {
+  background: #b8a8ff;
+}
+@media (max-width: 720px) {
+  .void {
+    height: 780svh;
+  }
+  .void .tm__win {
+    width: 62vw;
+  }
+}
+
+/* archive: inside the void. The tunnel is drawn on the canvas; only the words are HTML. */
+.hole {
+  height: 1000svh;
+  background: #05030d;
+}
+.hole .tm__stage {
+  perspective: none;
+}
+.hole__intro {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1rem;
+  padding: 0 8vw;
+  text-align: center;
+  pointer-events: none;
+  transition:
+    opacity 500ms ease,
+    transform 800ms var(--ease-expo);
+}
+.hole__intro h2 {
+  font-size: clamp(3.5rem, 2rem + 9vw, 11rem);
+  font-weight: 700;
+  line-height: 0.86;
+  letter-spacing: -0.05em;
+}
+.hole__intro p {
+  max-width: 30ch;
+  font-size: var(--step-lead);
+  line-height: 1.3;
+  color: #cfc6ff;
+}
+.hole:not(.is-approach) .hole__intro {
+  opacity: 0;
+  transform: scale(1.5);
+}
+.hole__now {
+  position: absolute;
+  left: var(--margin);
+  right: var(--margin);
+  bottom: 2rem;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2rem;
+  opacity: 0;
+  transition: opacity 400ms ease;
+  pointer-events: none;
+}
+.hole.is-inside .hole__now {
+  opacity: 1;
+}
+.hole__name {
+  font-size: clamp(2rem, 1rem + 4.2vw, 5rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+}
+.hole__meta {
+  flex: none;
+  font-size: var(--step-lead);
+  font-weight: 500;
+  color: #cfc6ff;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .js .hole__name {
+    animation: load-rise 450ms var(--ease-out) both;
+  }
+}
+.hole.is-out .tun__end {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.hole .tun__end .pill {
+  background: #b8a8ff;
+  color: var(--ink);
+}
+@media (max-width: 720px) {
+  .hole {
+    height: 860svh;
+  }
+  .hole__now {
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+}
+
+/* a little dark under the caption, so a panel passing behind it never fights the name */
+.hole .tm__stage::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 32%;
+  background: linear-gradient(to top, rgb(5 3 13 / 0.85), transparent);
+  pointer-events: none;
+}
+.hole__now,
+.hole .tun__end,
+.hole__intro {
+  z-index: 1;
+}
+/* shade */
+/* fonts: instrument */

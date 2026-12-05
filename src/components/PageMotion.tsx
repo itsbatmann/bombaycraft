@@ -39,7 +39,7 @@ export function PageMotion() {
         }
         if (zones.size) html.dataset.ink = "light";
       },
-      { rootMargin: "0px 0px -94% 0px" },
+      { rootMargin: "-2px 0px -94% 0px" },
     );
     document.querySelectorAll("[data-ink-zone]").forEach((el) => ink.observe(el));
 

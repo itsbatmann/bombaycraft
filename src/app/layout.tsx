@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Instrument_Serif, JetBrains_Mono, The_Nautigal, Urbanist } from "next/font/google";
+import { Instrument_Sans, Instrument_Serif, JetBrains_Mono, The_Nautigal } from "next/font/google";
 import { Header } from "@/components/Header";
 import { Motion } from "@/components/Motion";
 import { Intro } from "@/components/Intro";
 import "./globals.css";
 
-/* The two faces of the site: The Nautigal for display, Urbanist for everything read. Both open (Google Fonts). */
+/* The site is set in two faces, Instrument Sans and Instrument Serif. The Nautigal stays for the intro reel only. All open (Google Fonts). */
 const nautigal = The_Nautigal({
   variable: "--font-nautigal",
   subsets: ["latin"],
@@ -13,8 +13,8 @@ const nautigal = The_Nautigal({
   display: "swap",
 });
 
-const urbanist = Urbanist({
-  variable: "--font-urbanist",
+const sans = Instrument_Sans({
+  variable: "--font-instrument",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
@@ -42,11 +42,11 @@ export const metadata: Metadata = {
     "626 is a studio that writes, shoots and finishes films, then builds the real-time websites, web apps and CRMs they play in. One team, camera to code.",
 };
 
-export const viewport: Viewport = { themeColor: "#f2f3fa" };
+export const viewport: Viewport = { themeColor: "#efe9dd" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${nautigal.variable} ${urbanist.variable} ${serif.variable} ${mono.variable} h-full antialiased`}>
+    <html lang="en" className={`${nautigal.variable} ${sans.variable} ${serif.variable} ${mono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <Intro />
         <a href="#main" className="skip">
